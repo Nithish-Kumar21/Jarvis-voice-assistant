@@ -1,0 +1,103 @@
+import speech_recognition as sr
+import random
+import pyttsx3
+import pywhatkit
+import datetime
+import wikipedia
+import pyjokes
+import pprint
+
+cmd = ""
+
+listener = sr.Recognizer()
+engine = pyttsx3.init()
+voices = engine.getProperty('voices')
+engine.setProperty('voice', voices[1].id)
+
+
+def talk(text):
+    engine.say(text)
+    engine.runAndWait()
+
+
+def jarvis_():
+    global cmd
+    cmd = str(hear_me())
+    print("You:"+cmd)
+    if 'play' in cmd:
+        song = cmd.replace('play', '')
+        talk('playing ' + song)
+        pywhatkit.playonyt(song)
+        print('Jarvis: playing'+song)
+    elif 'time' in cmd:
+        time = datetime.datetime.now().strftime('%I:%M %p')
+        resp = "current time is" + time
+        talk(resp)
+        print("Jarvis:"+resp)
+    elif 'tell me about' in cmd:
+        subject = cmd.replace('Tell me about', '')
+        info = wikipedia.summary(subject, 4)
+        print("Jarvis:" +info)
+        talk(info)
+    elif 'joke' in cmd:
+        joke = pyjokes.get_joke()
+        talk(joke)
+        print("Jarvis:"+ joke)
+
+    elif 'what can you do' in cmd:
+        li_commands = {
+            "open websites": "Example: 'Jarvis open youtube.com.",
+            "time": "Example: 'what time it is now? Jarvis'",
+            "date": "Example: 'Jarvis what date it is Today?'",
+            "launch applications": "Example: 'Jarvis launch chrome.'",
+            "tell me": "Example: 'Tell me about something Jarvis'",
+            "weather": "Example: 'What is the weather in Chennai Jarvis ? '",
+            "news": "Example: 'Update me with news Jarvis' ", }
+        ans = '''I can do lots of things,
+        for example you can ask me time, date, weather in your city.
+        I can open websites, launch application and more. '''
+        print("Jarvis" + ans)
+        pprint.pprint(li_commands)
+        talk(ans)
+    else:
+        mem_process(cmd)
+
+
+def hear_me():
+    global cmd
+    try:
+        with sr.Microphone() as source:
+            print('listening...')
+            voice = listener.listen(source)
+            cmd = listener.recognize_google(voice)
+            cmd = cmd.lower()
+            if 'Jarvis' in cmd:
+                cmd = cmd.replace('Jarvis', '')
+    except:
+        pass
+    return cmd
+
+
+def mem_process(inp):
+    global cmd
+    cmd = inp
+    x = open("Memory.txt", "r")
+    y = x.readlines()
+    try:
+        for i in y:
+            a = i.split("|")
+            for j in a:
+                if cmd in j:
+                    res = a[random.randint(-2, -1)]
+                    talk(res)
+                    print("Jarvis:"+res)
+                else:
+                    res = "Sorry I can't Understand what you're saying."
+                    talk(res)
+                    print(res)
+    except:
+        pass
+
+
+while True:
+    jarvis_()
